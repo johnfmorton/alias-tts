@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-29
+
+### Security
+- **Composer updates clear 95 published advisories across 17 packages.** One is
+  critical: phpseclib could trust a certificate it had fetched without checking
+  it. Others cover forged file uploads, altered signed URLs, client address
+  spoofing behind a trusted proxy, and denial of service through crafted input.
+  Bumped laravel/framework 13.42.0 → 13.49.0, the Symfony components to
+  7.4.26/7.4.27, guzzlehttp/guzzle 7.16.1 → 7.19.2 and phpseclib/phpseclib
+  3.0.58 → 3.0.60, plus other transitive packages. Guzzle and phpseclib stay on
+  their current major versions; no application code changed.
+- **Vite 8.3.5 → 8.4.6** fixes a critical flaw that let a development server
+  exposed to the network run code sent to it. It affects local development only,
+  not a deployed site.
+
 ## [1.3.0] - 2026-11-22
 
 ### Added
