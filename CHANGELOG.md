@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Fixed
+- **Names that start with a dot keep the space before them.** "In the .ssh
+  directory" was sent to the voice as "in the.ssh directory" and mispronounced.
+  This also affected names such as `.env` and `.gitignore`, paths such as
+  `./deploy`, and decimals such as `.5`. A stray space before ordinary
+  punctuation is still removed.
 - **QA now catches a dropped opening word.** The model sometimes skips a short
   first word, so "A successful login…" is spoken as "Successful login…". The
   check only looked for words missing from the end of the script, so these takes

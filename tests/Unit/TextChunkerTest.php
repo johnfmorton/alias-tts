@@ -346,4 +346,31 @@ class TextChunkerTest extends TestCase
             'Why? This closing sentence is also comfortably long here.',
         ], array_map(static fn ($s) => $s['text'], $segments));
     }
+
+    public function test_keeps_the_space_before_a_token_that_starts_with_punctuation(): void
+    {
+        foreach ([
+            'I had been storing keys in the .ssh directory on my Mac.',
+            'Add it to your .gitignore file. .env files hold secrets.',
+            'It runs on .NET and costs .5 cents.',
+            'Run ./deploy from ../scripts first.',
+            'Set it on the :root selector with !important after it.',
+        ] as $text) {
+            $this->assertSame([$text], array_column((new TextChunker)->segment($text), 'text'), $text);
+        }
+    }
+
+    public function test_still_joins_stray_punctuation_to_the_preceding_word(): void
+    {
+        foreach ([
+            'Open the editor .' => 'Open the editor.',
+            'Open the editor , then type .' => 'Open the editor, then type.',
+            'Red ,green ;blue.' => 'Red,green;blue.',
+            'He waited ... then left !' => 'He waited... then left!',
+            'She said "open the editor ."' => 'She said "open the editor."',
+            'All done. . .' => 'All done.',
+        ] as $text => $expected) {
+            $this->assertSame([$expected], array_column((new TextChunker)->segment($text), 'text'), $text);
+        }
+    }
 }

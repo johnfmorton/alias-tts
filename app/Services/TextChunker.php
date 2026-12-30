@@ -276,11 +276,15 @@ class TextChunker
     private function normalizeBlock(string $block): string
     {
         // Collapse spaced double-terminators ("word. ." -> "word."), leaving
-        // ellipses ("...", no internal whitespace) untouched.
-        $block = (string) preg_replace('/([.!?])(\s+[.!?])+/u', '$1', $block);
+        // ellipses ("...", no internal whitespace) untouched. The lookahead
+        // spares a mark that opens the next token ("Edit it. .env is next").
+        $block = (string) preg_replace('/([.!?])(\s+[.!?](?![.!?]*[\p{L}\p{N}_\/]))+/u', '$1', $block);
 
-        // Drop whitespace before punctuation ("editor ." -> "editor.").
-        $block = (string) preg_replace('/\s+([.,;:!?])/u', '$1', $block);
+        // Drop whitespace before punctuation ("editor ." -> "editor."), except
+        // where the mark opens a token of its own: ".ssh", ".5", "../scripts",
+        // ":root". Joining those ("the.ssh") makes the voice mispronounce them.
+        // Possessive ++ stops "../" from backtracking to a lone ".".
+        $block = (string) preg_replace('/\s+([,;]|[.:!?]++(?![\p{L}\p{N}_\/]))/u', '$1', $block);
 
         // Collapse remaining whitespace (incl. soft newlines) to single spaces.
         $block = trim((string) preg_replace('/\s+/u', ' ', $block));
