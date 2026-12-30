@@ -106,6 +106,7 @@ class TtsChunk extends Model
     private const PROBLEM_HEADINGS = [
         'NOSPEECH' => 'No speech detected',
         'TRUNC' => 'Possible cut-off',
+        'HEAD' => 'Missing opening word',
         'PAUSE' => 'Mid-speech pause',
         'BNDNOISE' => 'Boundary hum',
         'TAILNOISE' => 'Loud tail',
@@ -116,6 +117,7 @@ class TtsChunk extends Model
     private const PROBLEM_LEADS = [
         'NOSPEECH' => 'No speech was detected in this take.',
         'TRUNC' => 'The take ended before the last words.',
+        'HEAD' => 'The take skipped the start of the script.',
         'PAUSE' => 'A long gap opened up mid-sentence.',
         'BNDNOISE' => 'A tonal hum filled a pause at a sentence boundary.',
         'TAILNOISE' => 'A burst of noise landed after the speech ended.',

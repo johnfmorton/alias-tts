@@ -7,6 +7,7 @@ Chatterbox failure modes the DSP tail-trim **cannot**:
 | Failure | Example | Why DSP misses it | ASR signal |
 |---|---|---|---|
 | **Truncation** | model stops before finishing the sentence | there is no artifact — the audio just ends short | `tail_cov` (transcript never reaches the end of the script) |
+| **Dropped opening word** (`HEAD`) | "A successful login…" spoken as "Successful login…" | the model never spoke it, so there is nothing to detect in the audio | transcript opens on the script's 2nd–4th word (a merely respelled first word does not count) |
 | **Speech-like / "ghostly singing" tail** | a sung/babbled tail after the words end | it looks like speech (loud, high/variable ZCR) | `trail_s` (audio continues past the last recognized word) |
 | **Mid-stream pause** | a long silent gap mid-chunk | not at the tail | `max_gap_s` (large gap between two words) |
 | **No speech at all** (`NOSPEECH`) | the take is noise or near-silence — no recognizable words | the audio can still carry energy, so it doesn't read as silence | empty transcript |
@@ -235,7 +236,7 @@ Once you trust the verdicts, switch from `log` to `auto` and the service acts on
 flagged chunk/segment during generation — on **both** the editable-project path
 (Studio) and the synchronous / queued `/v1` path (the API + Bespoken plugin):
 
-- **TRUNC / PAUSE / NOSPEECH / BNDNOISE** (missing/garbled content, or a mid-stream
+- **TRUNC / HEAD / PAUSE / NOSPEECH / BNDNOISE** (missing/garbled content, or a mid-stream
   boundary hum) → **re-roll** the chunk with a fresh random seed, up to
   `TTS_ASR_MAX_REROLLS` times, keeping the take with the best transcript coverage and
   stopping early on the first clean one. Each re-roll is a real Replicate call.
@@ -318,7 +319,7 @@ words in a transcript. The scorer (`ChunkQualityScorer`) is tag-aware:
 - a tag ANYWHERE excuses the gap signals (**PAUSE**, **BNDNOISE**) — the gap
   is the tag rendering, and a re-roll can never "fix" it.
 
-Word-coverage signals (**TRUNC**, **NOSPEECH**) stay on for tagged chunks, so
+Word-coverage signals (**TRUNC**, **HEAD**, **NOSPEECH**) stay on for tagged chunks, so
 genuinely dropped words are still caught. Trade-off: a real long-pause defect
 elsewhere in a tagged chunk is excused too — if a tagged chunk sounds wrong,
 re-roll it by ear.

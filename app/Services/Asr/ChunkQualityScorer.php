@@ -20,6 +20,10 @@ use App\Services\Tts\ParalinguisticTags;
  *             alignment) — catches TRUNCATION, which has NO acoustic artifact
  *             because the audio simply stops before the script ends.
  *
+ * The mirror image of tail_cov is HEAD: the transcript OPENS on the script's
+ * 2nd-4th word, so the model swallowed the first word(s) ("A successful login…"
+ * spoken as "Successful login…"). See {@see openingDropped()}.
+ *
  * When per-chunk audio energy features are supplied ({@see AudioConverter::analyzeChunkEnergy},
  * wired in by {@see ChunkRemediator}), two further signals add extra scrutiny at
  * the zones where Chatterbox anomalies cluster — the tail and sentence/comma
@@ -109,6 +113,9 @@ class ChunkQualityScorer
         if ($tailCov < $tailCovMin) {
             $problems[] = 'TRUNC';
         }
+        if ($this->openingDropped($srcWords, $hypWords)) {
+            $problems[] = 'HEAD';
+        }
         if ($trailS > $trailSMax && ! $tagAtEnd) {
             $problems[] = 'TAIL';
         }
@@ -150,6 +157,29 @@ class ChunkQualityScorer
             boundaryNoise: $boundaryNoise,
             speechDbfs: $speechDbfs !== null ? round($speechDbfs, 1) : null,
         );
+    }
+
+    /**
+     * Whether the take skipped the script's opening word(s): the first word heard
+     * is not the script's first word but IS its 2nd, 3rd or 4th.
+     *
+     * Deliberately not "the first word didn't match": Whisper respells or mishears
+     * opening words all the time ("1Password" → "one password", "GitHub" →
+     * "gethub"), and every false flag buys paid re-rolls. A respelling yields some
+     * OTHER word; only a real drop makes the transcript start on the word that
+     * comes next. On 900 real takes this fired on 3, all genuine, while plain
+     * first-word mismatch fired on many respellings.
+     *
+     * @param  list<string>  $src
+     * @param  list<string>  $heard
+     */
+    private function openingDropped(array $src, array $heard): bool
+    {
+        if ($src === [] || $heard === [] || $src[0] === $heard[0]) {
+            return false;
+        }
+
+        return in_array($heard[0], array_slice($src, 1, 3), true);
     }
 
     /**

@@ -87,6 +87,33 @@ class ChunkQualityScorerTest extends TestCase
         $this->assertLessThan(0.93, $v->tailCov);
     }
 
+    public function test_dropped_opening_word_is_flagged(): void
+    {
+        // Real transcript of a real take: the model never spoke the "A".
+        $words = $this->fluentWords(['Successful', 'login', "doesn't", 'tell', 'you', 'which', 'key', 'was', 'used.']);
+
+        $v = $this->scorer()->score("A successful login doesn't tell you which key was used.", $this->transcript($words, duration: 3.8));
+
+        $this->assertFalse($v->ok);
+        $this->assertSame(['HEAD'], $v->problems);
+        $this->assertSame(0.9, $v->score);
+        $this->assertNull($v->trimAtMs);
+    }
+
+    public function test_respelled_opening_word_is_not_taken_for_a_dropped_one(): void
+    {
+        // Whisper heard SOMETHING where the first word should be; that is a
+        // spelling difference, not a missing word, and must not buy re-rolls.
+        foreach ([
+            ['1Password was never asked to sign.', ['One', 'password', 'was', 'never', 'asked', 'to', 'sign.']],
+            ['GitHub accepts three keys.', ['Gethub', 'accepts', 'three', 'keys.']],
+            ['Deedev then reports that it failed.', ['D', 'dev', 'then', 'reports', 'that', 'it', 'failed.']],
+        ] as [$source, $heard]) {
+            $v = $this->scorer()->score($source, $this->transcript($this->fluentWords($heard), count($heard) * 0.4 + 0.2));
+            $this->assertNotContains('HEAD', $v->problems, $source);
+        }
+    }
+
     public function test_long_tail_is_flagged_and_yields_a_trim_point(): void
     {
         $words = $this->fluentWords(['hello', 'there', 'friend']); // last word ends 1.2

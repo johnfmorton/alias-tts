@@ -368,6 +368,7 @@ check** (shown as "QA" in the panel) that transcribes each generated chunk with
 a local Whisper sidecar and compares it to the source text, flagging:
 
 - **TRUNC** — the take didn't reach the end of the script (missing content).
+- **HEAD** — the take skipped the script's opening word.
 - **TAIL** / **TAILNOISE** — audio after the last word: a long junk/"singing" tail,
   or a short-but-**loud** "swoosh" that's louder than the speech itself (the energy
   gate ignores a soft word-ending so it won't clip the last word).

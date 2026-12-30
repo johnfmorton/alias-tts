@@ -10,7 +10,7 @@ and there is no conditional/loop node):
 
 * **Phase 1 — per chunk.** A ``gen -> QA`` pipeline per attempt, wrapped in a
   best-of-N re-roll loop that mirrors ``ChunkRemediator::remediate`` — re-roll
-  on TRUNC/PAUSE/NOSPEECH/BNDNOISE, lossless-trim on TAIL/TAILNOISE. Re-roll
+  on TRUNC/HEAD/PAUSE/NOSPEECH/BNDNOISE, lossless-trim on TAIL/TAILNOISE. Re-roll
   attempts thread ``Pipeline.from_result`` for manifest lineage.
 * **Phase 2 — stitch.** One pipeline whose stitch step consumes the chosen chunk
   assets as ``external_inputs`` (cross-run fan-in), carrying ``break_after`` in
@@ -43,7 +43,7 @@ from genblaze_alias._assets import read_asset_bytes, write_audio_asset
 from genblaze_alias._client import AliasClient
 
 # Problem classes (from Alias's ChunkQualityVerdict).
-REROLL_PROBLEMS = frozenset({"TRUNC", "PAUSE", "NOSPEECH", "BNDNOISE"})
+REROLL_PROBLEMS = frozenset({"TRUNC", "HEAD", "PAUSE", "NOSPEECH", "BNDNOISE"})
 TRIM_PROBLEMS = frozenset({"TAIL", "TAILNOISE"})
 
 

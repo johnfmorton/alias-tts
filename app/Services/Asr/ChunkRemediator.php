@@ -80,10 +80,10 @@ class ChunkRemediator
 
     /**
      * Problems whose only fix is a fresh take: missing/garbled content
-     * (TRUNC/PAUSE/NOSPEECH) and a mid-stream boundary hum (BNDNOISE) — none can
+     * (TRUNC/HEAD/PAUSE/NOSPEECH) and a mid-stream boundary hum (BNDNOISE) — none can
      * be trimmed because the defect sits inside the speech.
      */
-    private const REROLL_PROBLEMS = ['TRUNC', 'PAUSE', 'NOSPEECH', 'BNDNOISE'];
+    private const REROLL_PROBLEMS = ['TRUNC', 'HEAD', 'PAUSE', 'NOSPEECH', 'BNDNOISE'];
 
     /** Problems that are junk strictly after the speech, so a precise trim fixes them. */
     private const TRIMMABLE_PROBLEMS = ['TAIL', 'TAILNOISE'];

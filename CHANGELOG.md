@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **QA now catches a dropped opening word.** The model sometimes skips a short
+  first word, so "A successful login…" is spoken as "Successful login…". The
+  check only looked for words missing from the end of the script, so these takes
+  passed. They are now flagged as **Missing opening word** (`HEAD`) and re-rolled
+  automatically like other missing content. An opening word that is only
+  transcribed with a different spelling is not flagged.
+
 ## [1.3.1] - 2026-12-29
 
 ### Security

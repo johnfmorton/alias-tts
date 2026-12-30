@@ -84,6 +84,12 @@ def test_reroll_then_clean():
     assert orch.trim_calls == 0
 
 
+def test_dropped_opening_word_rerolls():
+    orch, res = _loop([V(problems=["HEAD"], score=0.9), V(problems=[], score=1.0)])
+    assert res.attempts == 2
+    assert orch.trim_calls == 0
+
+
 def test_reroll_exhausted_picks_best_score():
     orch, res = _loop(
         [V(problems=["TRUNC"], score=0.5), V(problems=["TRUNC"], score=0.9), V(problems=["TRUNC"], score=0.3)],

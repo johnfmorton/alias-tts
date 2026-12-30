@@ -7,6 +7,7 @@ namespace App\Services\Asr;
  * ASR round-trip. `problems` is a list drawn from:
  *
  *   TRUNC      transcript did not reach the end of the script (missing content)
+ *   HEAD       transcript opens on a later word of the script (opening word dropped)
  *   TAIL       audio continues well past the last recognized word (junk tail)
  *   PAUSE      a large silent gap between two recognized words (mid-stream pause)
  *   NOSPEECH   no words recognized at all

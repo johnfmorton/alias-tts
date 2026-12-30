@@ -184,6 +184,29 @@ class AsrChunkQaTest extends TestCase
         $this->assertContains('TRUNC', $chunk->asr_report['fixed_problems']);
     }
 
+    public function test_auto_reroll_recovers_a_dropped_opening_word(): void
+    {
+        config(['tts.asr.action' => 'auto', 'tts.asr.max_rerolls' => 2]);
+        $provider = $this->countingProvider();
+        $chunk = $this->firstChunk();
+        $chunk->update(['text' => 'A successful login tells you little.']);
+
+        Http::fake([
+            'asr.test/transcribe' => Http::sequence()
+                ->push($this->fakeTranscript('Successful login tells you little.', 2.3))
+                ->push($this->fakeTranscript('A successful login tells you little.', 2.7)),
+        ]);
+
+        app(ProjectService::class)->generateChunk($chunk);
+        $chunk->refresh();
+
+        $this->assertSame(2, $provider->calls);
+        $this->assertTrue($chunk->asr_report['ok']);
+        $this->assertSame('rerolled', $chunk->asr_report['action']);
+        $this->assertSame(['HEAD'], $chunk->asr_report['fixed_problems']);
+        $this->assertSame('Missing opening word', $chunk->asrBadge()['heading']);
+    }
+
     public function test_auto_reroll_keeps_best_take_when_never_clean(): void
     {
         config(['tts.asr.action' => 'auto', 'tts.asr.max_rerolls' => 2]);
